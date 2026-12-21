@@ -55,15 +55,18 @@ build() {
 
 # Runs program suite/name $2 of preset $1
 run() {
-    local dir=$bdir/profile/${2%/*} name=${2##*/}
+    local dir=$bdir/profile/${2%/*} name=${2##*/} gpu=()
+    # offload: each process sees only its own GPU (QUDA selects it itself)
+    case $1 in offload*)
+        gpu=(sh -c 'CUDA_VISIBLE_DEVICES=$OMPI_COMM_WORLD_LOCAL_RANK exec "$@"' sh) ;;
+    esac
     echo "----- $2 ($NPROC x $NTHREAD, $dir/$name.log)"
     (case $1 in *-geno) source "$SCRIPT_DIR/setup_clang.sh" "${1%-geno}" > /dev/null ;; esac
      case $1 in offload*) export OMP_TARGET_OFFLOAD=MANDATORY ;; esac
      cd "$dir" &&
      OMP_NUM_THREADS=$NTHREAD OMP_STACKSIZE=64M \
      mpirun -n "$NPROC" --map-by slot:PE="$NTHREAD" --bind-to core \
-         sh -c 'OMP_DEFAULT_DEVICE=$OMPI_COMM_WORLD_LOCAL_RANK exec "$@"' sh \
-         "./$name" $RUN_ARGS > "$name.log" 2>&1)
+         "${gpu[@]}" "./$name" $RUN_ARGS > "$name.log" 2>&1)
     local rc=$?
     cat "$dir/$name.log"
     return $rc
