@@ -1,5 +1,6 @@
 
 export OPENQXD_DIR="$SCRATCH/openQxD-devel"
+export OPENQXD_BUILD_DIR="$OPENQXD_DIR/build"
 export QUDA_BUILD_DIR="$SCRATCH/quda-build"
 export QUDA="ON"
 
@@ -24,9 +25,9 @@ perl -i -pe "s/#define NPROC2_BLK \\d+/#define NPROC2_BLK 1/" $OPENQXD_DIR/inclu
 perl -i -pe "s/#define NPROC3_BLK \\d+/#define NPROC3_BLK 1/" $OPENQXD_DIR/include/global.h
 
 
-cmake --fresh -S openQxD-devel/ -B openqxd-build \
+cmake --fresh -S openQxD-devel/ -B ${OPENQXD_BUILD_DIR} \
     -DCMAKE_BUILD_TYPE=Release \
     -DOPENQXD_ENABLE_QUDA=${QUDA} \
     -DOPENQXD_QUDA_BUILD=${QUDA_BUILD_DIR} \
     -DOPENQXD_ENABLE_AVX=ON
-cmake --build openqxd-build -- -j8
+cmake --build ${OPENQXD_BUILD_DIR} -- -j8
