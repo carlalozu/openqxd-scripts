@@ -2,7 +2,7 @@
 # geno (CMakePresets.json + the user presets in $OPENQCD_DIR), so the test
 # executables can be run by hand (mpiexec ./checkN ...) outside of ctest.
 #
-# Usage: source env_openqcd_geno.sh <gcc|clang|offload|quda>
+# Usage: source setup_clang.sh <gcc|clang|offload|quda>
 #
 # Sets OMPI_CC, PATH, LD_LIBRARY_PATH (and LLVM_HOME, CLANG_FIXES for the
 # clang presets) as the corresponding <preset>-geno does, and OPENQCD_BUILD to
@@ -11,7 +11,7 @@
 # first source, not appended to again.
 
 if ! (return 0 2>/dev/null); then
-    echo "env_openqcd_geno.sh must be sourced: source $0 <gcc|clang|offload|quda>" >&2
+    echo "setup_clang.sh must be sourced: source $0 <gcc|clang|offload|quda>" >&2
     exit 1
 fi
 
@@ -23,7 +23,7 @@ _openqcd_env() {
     case $preset in
     gcc|clang|offload|quda) ;;
     *)
-        echo "usage: source env_openqcd_geno.sh <gcc|clang|offload|quda>" >&2
+        echo "usage: source setup_clang.sh <gcc|clang|offload|quda>" >&2
         return 1 ;;
     esac
 
