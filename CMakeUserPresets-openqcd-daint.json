@@ -1,0 +1,52 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "daint",
+      "hidden": true,
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "MPIEXEC_EXECUTABLE": "srun"
+      }
+    },
+    {
+      "name": "gcc-daint",
+      "displayName": "gcc (daint, prgenv-gnu)",
+      "inherits": "daint",
+      "cacheVariables": { "CMAKE_C_COMPILER": "gcc" }
+    },
+    {
+      "name": "quda-daint",
+      "displayName": "gcc + QUDA (daint, prgenv-gnu)",
+      "description": "Uses the QUDA built by build_quda.sh ($SCRATCH/quda-build from $SCRATCH/quda); libcuda is only resolved at run time (login nodes have no driver)",
+      "inherits": "gcc-daint",
+      "cacheVariables": {
+        "OPENQCD_ENABLE_QUDA": "ON",
+        "OPENQCD_QUDA_BUILD": "$env{SCRATCH}/quda-build",
+        "QUDA_INCLUDE_DIR": "$env{SCRATCH}/quda/include;$env{SCRATCH}/quda-build/include",
+        "CMAKE_EXE_LINKER_FLAGS": "-Wl,--allow-shlib-undefined"
+      }
+    },
+    {
+      "name": "offload-daint",
+      "displayName": "nvc + OpenMP offload (daint, prgenv-nvfortran)",
+      "inherits": "daint",
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "nvc",
+        "OPENQCD_ENABLE_OPENMP_OFFLOAD": "ON",
+        "OPENQCD_GPU_ARCH": "sm_90"
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "gcc-daint", "inherits": "tests", "configurePreset": "gcc-daint" },
+    { "name": "quda-daint", "inherits": "tests", "configurePreset": "quda-daint" },
+    { "name": "offload-daint", "inherits": "tests", "configurePreset": "offload-daint" }
+  ],
+  "testPresets": [
+    { "name": "gcc-daint", "inherits": "tests", "configurePreset": "gcc-daint" },
+    { "name": "quda-daint", "inherits": "tests", "configurePreset": "quda-daint" },
+    { "name": "offload-daint", "inherits": "tests", "configurePreset": "offload-daint" }
+  ]
+}
